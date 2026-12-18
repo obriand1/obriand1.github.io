@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liens utiles</title>
+  <meta name="description" content="Retrouvez ici toutes mes ressources et outils, accessibles en un clic.">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0e" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a84ff'/%3E%3Cpath d='M16 8l8 6v10h-5v-6h-6v6H8V14z' fill='%23fff'/%3E%3C/svg%3E">
+
+  <style>
+    /* ---------------------------------------------------------------
+       Variables de thème (clair / sombre automatique)
+       --------------------------------------------------------------- */
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --text: #111114;
+      --text-muted: #6b6b76;
+      --border: rgba(17, 17, 20, .08);
+      --accent: #0a84ff;
+      --accent-soft: rgba(10, 132, 255, .10);
+      --shadow: 0 1px 2px rgba(17, 17, 20, .05), 0 10px 28px -14px rgba(17, 17, 20, .22);
+      --shadow-hover: 0 2px 4px rgba(17, 17, 20, .06), 0 18px 40px -18px rgba(17, 17, 20, .30);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0b0e;
+        --surface: #15151a;
+        --text: #f4f4f6;
+        --text-muted: #9a9aa6;
+        --border: rgba(255, 255, 255, .09);
+        --accent: #4aa8ff;
+        --accent-soft: rgba(74, 168, 255, .14);
+        --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 12px 32px -16px rgba(0, 0, 0, .9);
+        --shadow-hover: 0 2px 6px rgba(0, 0, 0, .55), 0 22px 46px -20px rgba(0, 0, 0, 1);
+      }
+    }
+
+    /* ---------------------------------------------------------------
+       Base
+       --------------------------------------------------------------- */
+    *,
+    *::before,
+    *::after { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      background-image:
+        radial-gradient(60% 50% at 50% -10%, var(--accent-soft), transparent 70%);
+      background-repeat: no-repeat;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* ---------------------------------------------------------------
+       Conteneur
+       --------------------------------------------------------------- */
+    .page {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* ---------------------------------------------------------------
+       En-tête / profil
+       --------------------------------------------------------------- */
+    .profile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(160deg, #38bdf8, var(--accent) 55%, #4f46e5);
+      box-shadow: var(--shadow);
+    }
+
+    .avatar svg { width: 40px; height: 40px; display: block; }
+
+    .profile h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 650;
+      letter-spacing: -.02em;
+      line-height: 1.25;
+    }
+
+    .profile p {
+      margin: 0;
+      max-width: 32ch;
+      font-size: .95rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    /* ---------------------------------------------------------------
+       Liste de liens
+       --------------------------------------------------------------- */
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      color: inherit;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease;
+    }
+
+    .link:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+    }
+
+    .link:active { transform: translateY(0) scale(.995); }
+
+    .link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .link__icon {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .link__icon svg { width: 21px; height: 21px; display: block; }
+
+    .link__label {
+      flex: 1;
+      min-width: 0;
+      font-size: .97rem;
+      font-weight: 550;
+      line-height: 1.35;
+      letter-spacing: -.01em;
+    }
+
+    .link__chevron {
+      flex: none;
+      color: var(--text-muted);
+      opacity: .65;
+      transition: transform .18s ease, opacity .18s ease;
+    }
+
+    .link:hover .link__chevron {
+      transform: translateX(3px);
+      opacity: 1;
+    }
+
+    .link__chevron svg { width: 18px; height: 18px; display: block; }
+
+    /* ---------------------------------------------------------------
+       Pied de page
+       --------------------------------------------------------------- */
+    .footer {
+      text-align: center;
+      font-size: .78rem;
+      letter-spacing: .02em;
+      color: var(--text-muted);
+      opacity: .8;
+    }
+
+    /* ---------------------------------------------------------------
+       Apparition douce au chargement
+       --------------------------------------------------------------- */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .profile { animation: rise .5s ease both; }
+    .links   { animation: rise .5s ease .08s both; }
+    .footer  { animation: rise .5s ease .16s both; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .link { padding: 14px 15px; gap: 12px; }
+      .link__icon { width: 36px; height: 36px; border-radius: 10px; }
+      .link__label { font-size: .92rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+
+    <!-- En-tête : à personnaliser (titre, sous-titre, avatar) -->
+    <header class="profile">
+      <div class="avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.2 12 3l9 7.2"/>
+          <path d="M5 9.5V21h5.5v-6h3v6H19V9.5"/>
+        </svg>
+      </div>
+      <h1>Liens utiles</h1>
+      <p>Retrouvez ici mes ressources et outils, accessibles en un clic.</p>
+    </header>
+
+    <!-- Liste des liens -->
+    <nav aria-label="Mes liens">
+      <ul class="links">
+        <li>
+          <a class="link" href="./dvf/">
+            <span class="link__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 21h18"/>
+                <path d="M5 21V7l7-4 7 4v14"/>
+                <path d="M9.5 10.5h1.5M13 10.5h1.5M9.5 14h1.5M13 14h1.5"/>
+                <path d="M10 21v-3.5h4V21"/>
+              </svg>
+            </span>
+            <span class="link__label">Transactions immobilières DVF</span>
+            <span class="link__chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 6 6 6-6 6"/>
+              </svg>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <footer class="footer">
+      <span>&copy; <span id="year">2026</span></span>
+    </footer>
+
+  </main>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
