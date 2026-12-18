@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transactions immobilières – Demandes de valeurs foncières</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23257de0'/%3E%3Cpath d='M3 12h2V8H3zm4 0h2V4H7zm4 0h2V6h-2z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Transactions immobilières <span class="brand-sub">DVF</span></div>
+    <nav class="crumbs" id="crumbs" aria-label="Fil d'Ariane"></nav>
+    <div class="search">
+      <input id="search" type="search" placeholder="Rechercher une commune…" autocomplete="off" aria-label="Rechercher une commune">
+      <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+    </div>
+    <button id="btn-info" class="btn ghost" type="button">À propos des données</button>
+  </header>
+
+  <section class="filters" aria-label="Filtres">
+    <label class="field">
+      <span class="field-label">Type de bien</span>
+      <select id="f-group"></select>
+    </label>
+    <div class="field">
+      <span class="field-label">Période analysée</span>
+      <div class="range">
+        <select id="f-b0" aria-label="Période analysée : début"></select>
+        <span aria-hidden="true">→</span>
+        <select id="f-b1" aria-label="Période analysée : fin"></select>
+      </div>
+    </div>
+    <div class="field">
+      <span class="field-label">Comparée à</span>
+      <div class="range">
+        <select id="f-a0" aria-label="Période de comparaison : début"></select>
+        <span aria-hidden="true">→</span>
+        <select id="f-a1" aria-label="Période de comparaison : fin"></select>
+      </div>
+    </div>
+    <label class="field">
+      <span class="field-label">Préréglage</span>
+      <select id="f-preset">
+        <option value="">—</option>
+        <option value="last">Dernière année / précédente</option>
+        <option value="covid">Dernière année / 2019</option>
+        <option value="3y">3 dernières années / 3 précédentes</option>
+        <option value="all">Tout / première année</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="field-label">Indicateur de la carte</span>
+      <select id="f-metric">
+        <option value="n">Nombre de transactions</option>
+        <option value="v">Montant total</option>
+        <option value="mv">Prix médian</option>
+        <option value="mp">Prix médian au m²</option>
+      </select>
+    </label>
+    <div class="field">
+      <span class="field-label">Représentation</span>
+      <div class="seg" role="radiogroup" aria-label="Représentation">
+        <button type="button" role="radio" data-mode="value" aria-checked="true">Valeur</button>
+        <button type="button" role="radio" data-mode="delta" aria-checked="false">Évolution</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="field-label">Valeurs improbables</span>
+      <button id="btn-clean" type="button" class="btn chip"></button>
+    </div>
+  </section>
+
+  <main class="layout">
+    <div class="map-wrap">
+      <div id="map" aria-label="Carte des transactions"></div>
+      <div class="map-card map-layers" id="layers">
+        <label><input type="checkbox" id="l-zones" checked> <span id="l-zones-label">Communes</span></label>
+        <label><input type="checkbox" id="l-points" checked> Transactions</label>
+        <label class="sub"><input type="checkbox" id="l-approx"> y compris localisées au centre de la commune</label>
+        <label class="sub">Couleur des points
+          <select id="l-color">
+            <option value="pm2">Prix au m²</option>
+            <option value="v">Valeur foncière</option>
+          </select>
+        </label>
+        <label class="sub">Points de la
+          <select id="l-period">
+            <option value="b">période analysée</option>
+            <option value="a">période de comparaison</option>
+          </select>
+        </label>
+      </div>
+      <div class="map-card map-legend" id="legend"></div>
+      <div class="map-status" id="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <aside class="panel" id="panel">
+      <div class="scope">
+        <h1 id="scope-title">France</h1>
+        <p id="scope-sub" class="muted"></p>
+        <p id="scope-note" class="note" hidden></p>
+      </div>
+      <div class="tiles" id="tiles"></div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Évolution dans le temps</h2>
+          <div class="seg small" id="step" role="radiogroup" aria-label="Pas de temps">
+            <button type="button" role="radio" data-step="m" aria-checked="false">Mois</button>
+            <button type="button" role="radio" data-step="q" aria-checked="true">Trimestre</button>
+            <button type="button" role="radio" data-step="y" aria-checked="false">Année</button>
+          </div>
+        </div>
+        <div class="chart" id="chart-n"></div>
+        <div class="chart" id="chart-v"></div>
+        <div class="chart" id="chart-p"></div>
+      </section>
+
+      <section class="card" id="card-dist">
+        <div class="card-head"><h2>Distribution des prix au m²</h2></div>
+        <div class="chart" id="chart-dist"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 id="zones-title">Départements</h2></div>
+        <div class="table-wrap" id="zones-table"></div>
+      </section>
+
+      <section class="card" id="card-tx">
+        <div class="card-head">
+          <h2>Transactions</h2>
+          <label class="inline"><input type="checkbox" id="tx-excluded"> afficher les écartées</label>
+        </div>
+        <div class="table-wrap" id="tx-table"></div>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="dlg-clean" class="dialog">
+    <form method="dialog" id="clean-form">
+      <h2>Valeurs improbables</h2>
+      <label class="switch"><input type="checkbox" id="c-on"> Écarter les transactions improbables</label>
+      <fieldset>
+        <legend>Natures de mutation conservées</legend>
+        <div id="c-natures" class="checks"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Seuils par type de bien</legend>
+        <div class="table-wrap"><table class="rules" id="c-rules"></table></div>
+        <p class="muted small">Prix au m² : surface bâtie pour maisons, appartements et locaux ; surface de terrain pour les terrains. Champ vide = pas de limite.</p>
+      </fieldset>
+      <label class="field inline-field">Écarter en plus les prix au m² extrêmes (par type de bien et par année)
+        <select id="c-trim">
+          <option value="0">non</option>
+          <option value="1">1 % de chaque côté</option>
+          <option value="2.5">2,5 % de chaque côté</option>
+          <option value="5">5 % de chaque côté</option>
+          <option value="10">10 % de chaque côté</option>
+        </select>
+      </label>
+      <p class="note small">À l'échelle de la France, les indicateurs sont pré-calculés avec les seuils par défaut (activables ou non). Les seuils personnalisés s'appliquent dès qu'un département est sélectionné.</p>
+      <div id="c-summary" class="small"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="c-reset">Valeurs par défaut</button>
+        <button type="submit" class="btn" value="cancel">Annuler</button>
+        <button type="submit" class="btn primary" value="apply" id="c-apply">Appliquer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-info" class="dialog">
+    <form method="dialog">
+      <h2>À propos des données</h2>
+      <div id="info-body"></div>
+      <div class="dialog-actions"><button class="btn primary" value="close">Fermer</button></div>
+    </form>
+  </dialog>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
